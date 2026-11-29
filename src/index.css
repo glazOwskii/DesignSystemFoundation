@@ -1,0 +1,367 @@
+@import 'tailwindcss';
+
+/* Design faces resolved from the Tandem Figma file (cssFamily names are quoted because they contain a colon). */
+@font-face {
+  font-family: 'Inter:Regular';
+  src: url('https://static.figma.com/font/Inter_1');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter:Semi Bold';
+  src: url('https://static.figma.com/font/Inter_1');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter:Bold';
+  src: url('https://static.figma.com/font/Inter_1');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Math:Regular';
+  src: url('https://static.figma.com/font/NotoSansMath-Regular_1');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Symbols2:Regular';
+  src: url('https://static.figma.com/font/NotoSansSymbols2-Regular_5');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Symbols:SemiBold';
+  src: url('https://static.figma.com/font/NotoSansSymbols-VF_2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans:SemiBold';
+  src: url('https://static.figma.com/font/NotoSans-VF_3');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@theme {
+  --font-inter: 'Inter:Regular', 'Noto Sans Math:Regular', 'Noto Sans Symbols2:Regular', ui-sans-serif, system-ui, sans-serif;
+  --font-inter-semi: 'Inter:Semi Bold', 'Noto Sans:SemiBold', 'Noto Sans Symbols:SemiBold', ui-sans-serif, system-ui, sans-serif;
+  --font-inter-bold: 'Inter:Bold', 'Noto Sans:SemiBold', 'Noto Sans Symbols:SemiBold', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Tandem surfaces */
+  --color-canvas: #1f2a34;
+  --color-sidebar: #0b1b25;
+  --color-sidebar-line: #172c38;
+  --color-panel: #1b2730;
+  --color-panel-line: #2c3943;
+  --color-card: #465560;
+  --color-card-line: #586772;
+  --color-form: #1b2730;
+  --color-form-line: #2c3943;
+  --color-field: #111b22;
+  --color-field-line: #3a4954;
+  --color-deep: #111b22;
+  --color-tile: #24424d;
+  --color-hairline: #3b4852;
+
+  /* Text */
+  --color-ink: #eff2f4;
+  --color-ink-2: #aeb9c0;
+  --color-ink-3: #8e9da6;
+  --color-nav: #b8c2c9;
+
+  /* Accent */
+  --color-action: #00b9cc;
+  --color-on-action: #061b24;
+  --color-eyebrow: #61d3dd;
+  --color-link: #73dae3;
+  --color-pill: #174c51;
+  --color-pill-ink: #8de1e6;
+  --color-selected: #003f49;
+  --color-selected-ink: #39d7e7;
+  --color-tag: #263a45;
+  --color-tag-ink: #9edfe5;
+  --color-positive: #2adfb1;
+}
+
+/* V3 type scale, taken verbatim from the Tandem frames. */
+@utility type-eyebrow {
+  font-family: var(--font-inter-bold);
+  font-weight: 650;
+  font-size: 6.966px;
+  line-height: 10.449px;
+  letter-spacing: 0.8757px;
+  text-transform: uppercase;
+}
+@utility type-h1 {
+  font-family: var(--font-inter-bold);
+  font-weight: 650;
+  font-size: 26.122px;
+  line-height: 30.041px;
+  letter-spacing: -0.091px;
+}
+@utility type-lead {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 10.449px;
+  line-height: 15.673px;
+}
+@utility type-h2 {
+  font-family: var(--font-inter-semi);
+  font-weight: 620;
+  font-size: 13.932px;
+  line-height: 16.718px;
+  letter-spacing: -0.2721px;
+}
+@utility type-h3 {
+  font-family: var(--font-inter-semi);
+  font-weight: 620;
+  font-size: 13.061px;
+  line-height: 19.592px;
+  letter-spacing: -0.2041px;
+}
+@utility type-title {
+  font-family: var(--font-inter-bold);
+  font-weight: 700;
+  font-size: 11.32px;
+  line-height: 16.98px;
+  letter-spacing: -0.0663px;
+}
+@utility type-body {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 8.707px;
+  line-height: 13.061px;
+  letter-spacing: 0.102px;
+}
+@utility type-body-strong {
+  font-family: var(--font-inter-bold);
+  font-weight: 700;
+  font-size: 8.707px;
+  line-height: 13.061px;
+  letter-spacing: 0.102px;
+}
+@utility type-caption {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 7.837px;
+  line-height: 11.755px;
+  letter-spacing: 0.1454px;
+}
+@utility type-label {
+  font-family: var(--font-inter-semi);
+  font-weight: 600;
+  font-size: 7.837px;
+  line-height: 11.755px;
+  letter-spacing: 0.1454px;
+}
+@utility type-micro {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 6.966px;
+  line-height: 10.449px;
+  letter-spacing: 0.1791px;
+}
+@utility type-button {
+  font-family: var(--font-inter-semi);
+  font-weight: 620;
+  font-size: 8.707px;
+  line-height: 13.061px;
+  letter-spacing: 0.102px;
+}
+@utility type-nav {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 12.19px;
+  line-height: 18.286px;
+  letter-spacing: -0.131px;
+}
+
+@utility type-code {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 7.837px;
+  line-height: 11.755px;
+}
+@utility type-code-sm {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 6.966px;
+  line-height: 10.449px;
+}
+
+/* Readable type ramp, mapped to the documented Typography foundation (type.* tokens).
+   Rolled out on the homepage first; other pages still use the V3 scale above. */
+@utility ds-overline {
+  font-family: var(--font-inter-bold);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@utility ds-h1 {
+  font-family: var(--font-inter-bold);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.01em;
+}
+@utility ds-h3 {
+  font-family: var(--font-inter-semi);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.005em;
+}
+@utility ds-title {
+  font-family: var(--font-inter-semi);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.005em;
+}
+@utility ds-body-lg {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+}
+@utility ds-body {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+@utility ds-label {
+  font-family: var(--font-inter-semi);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.005em;
+}
+@utility ds-caption {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+}
+@utility ds-caption-strong {
+  font-family: var(--font-inter-semi);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+}
+
+@utility ds-code {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 20px;
+}
+@utility ds-code-sm {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Interactive card: dark resting surface, cyan light on hover/focus. Glow = clickable.
+   Static panels must not use this class. */
+@layer components {
+  .card-glow {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(160deg, #263641 0%, #1d2a33 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition:
+      border-color 200ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 200ms cubic-bezier(0.2, 0, 0, 1),
+      transform 120ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .card-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(120% 100% at 0% 0%, rgba(0, 185, 204, 0.18) 0%, rgba(0, 185, 204, 0) 62%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .card-glow:hover,
+  .card-glow:focus-visible,
+  .card-glow:has(:focus-visible) {
+    border-color: rgba(57, 215, 231, 0.38);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  .card-glow:hover::before,
+  .card-glow:focus-visible::before,
+  .card-glow:has(:focus-visible)::before {
+    opacity: 1;
+  }
+  .card-glow:active {
+    transform: translateY(1px);
+  }
+  .card-glow:active::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-glow,
+    .card-glow::before {
+      transition: none;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-inter);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-selected-ink);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-up {
+  animation: fade-up 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}
