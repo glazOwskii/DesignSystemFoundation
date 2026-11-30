@@ -1,180 +1,260 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Icon } from '../components/Icon'
-import { Page, PageHeader } from '../components/ui'
-import { components, type ComponentEntry } from '../data/components'
-import type { Scope } from '../data/foundations'
+import { PageSearch, matchesQuery } from '../components/PageSearch'
+import { Breadcrumbs, Page } from '../components/ui'
+import { categories, components, findCategory, type ComponentCategory, type ComponentEntry, type ProductName } from '../data/components'
+import { ComponentPage } from './components/ComponentPage'
 import { icons } from '../lib/asset'
-import { href } from '../lib/router'
+import { href, navigate } from '../lib/router'
+import { useStored } from '../lib/storage'
+import {
+  BrowseCard,
+  BrowseRow,
+  FiltersControl,
+  OverviewCard,
+  PreviewDialog,
+  ViewSwitcher,
+  emptyFilters,
+  matchesFilters,
+  type Filters,
+  type View,
+} from './components/parts'
 
-const relatedIcons = [icons.relatedCube1, icons.relatedCube2, icons.relatedCube3]
-const chevrons = [icons.chevron1, icons.chevron2, icons.chevron3]
+/** How many components each overview row shows before "See all". */
+const ROW_LIMIT = 4
 
-function PreviewMock({ slug }: { slug: string }) {
-  if (slug === 'drawer') {
-    return (
-      <div className="relative h-[127px] w-[215px] overflow-hidden rounded-[10px] border border-[#576772] bg-[#1b2a33]">
-        <div className="absolute inset-y-0 right-0 w-[91px] border-l border-[#576772] bg-[#2a3944] p-[14px] shadow-[-8px_0_12px_rgba(0,0,0,0.3)]">
-          <div className="h-[8px] w-[47px] rounded-[2px] bg-[#dbe2e5]" />
-          <div className="mt-[11px] h-[5px] w-[57px] rounded-[2px] bg-[#788891]" />
-          <div className="mt-[7px] h-[5px] w-[39px] rounded-[2px] bg-[#788891]" />
-          <div className="absolute right-[14px] bottom-[14px] h-[16px] w-[39px] rounded-[4px] bg-action" />
-        </div>
-      </div>
-    )
-  }
-  if (slug === 'popover') {
-    return (
-      <div className="flex flex-col items-center">
-        <div className="w-[156px] rounded-[10px] border border-[#576772] bg-[#2a3944] p-[14px] drop-shadow-[0_14px_14px_rgba(0,0,0,0.3)]">
-          <div className="h-[7px] w-[65px] rounded-[2px] bg-[#dbe2e5]" />
-          <div className="mt-[9px] h-[5px] w-[117px] rounded-[2px] bg-[#788891]" />
-        </div>
-        <div className="mt-[14px] h-[20px] w-[57px] rounded-[4px] border border-[#72818a]" />
-      </div>
-    )
-  }
+const matchesComponent = (c: ComponentEntry, q: string) => matchesQuery(q, c.name, c.description, c.category, c.summary)
+
+const intro = 'Reusable components for a consistent and seamless experience across Saga and Mimir.'
+
+function Heading({ title }: { title: string }) {
   return (
-    <div className="relative h-[127px] w-[215px] rounded-[10px] border border-[#576772] bg-[#2a3944] p-[20px] drop-shadow-[0_14px_14px_rgba(0,0,0,0.3)]">
-      <div className="h-[8px] w-[70px] rounded-[2px] bg-[#dbe2e5]" />
-      <div className="pt-[14px]">
-        <div className="h-[5px] w-[147px] rounded-[2px] bg-[#788891]" />
-      </div>
-      <div
-        className={`absolute top-[86px] left-[136px] h-[20px] w-[57px] rounded-[4px] ${slug === 'alert-dialog' ? 'bg-[#ff5580]' : 'bg-action'}`}
-      />
-      <div className="absolute top-[86px] left-[81px] h-[20px] w-[48px] rounded-[4px] border border-[#72818a]" />
+    <div className="flex flex-col gap-[10px]">
+      <h1 className="ds-h1 text-[#eff0f0]">{title}</h1>
+      <p className="ds-body-lg max-w-[515px] text-[#b2bec8]">{intro}</p>
     </div>
   )
 }
 
-function matches(c: ComponentEntry, q: string) {
-  const term = q.trim().toLowerCase()
-  if (!term) return true
-  return `${c.name} ${c.category} ${c.description}`.toLowerCase().includes(term)
+/* Overview ------------------------------------------------------------ */
+
+function CategoryPanel({ category, items, all, searching, onOpen }: { category: ComponentCategory; items: ComponentEntry[]; all: number; searching: boolean; onOpen: (c: ComponentEntry) => void }) {
+  const shown = searching ? items : items.slice(0, ROW_LIMIT)
+  const hidden = all - shown.length
+  return (
+    <section aria-labelledby={`cat-${category.slug}`} className="overflow-hidden rounded-[12px] border border-white/[0.07] bg-card">
+      <div className="flex items-end justify-between border-b border-white/[0.07] px-[20px] py-[16px]">
+        <h2 id={`cat-${category.slug}`} className="ds-title text-ink">
+          {category.label}
+        </h2>
+        <div className="flex flex-col items-end">
+          <p className="ds-caption text-ink-3">{searching ? `${items.length} of ${all} components` : `${category.tokens} Tokens`}</p>
+          <a
+            href={href(`/components/${category.slug}`)}
+            aria-label={`See all ${category.label}`}
+            className="group flex items-center gap-[8px] pt-[2px] font-inter text-[14px] leading-[20px] text-[#9eabb3] transition-colors duration-[120ms] hover:text-ink"
+          >
+            See all
+            <span className="transition-transform duration-200 group-hover:translate-x-[2px]">
+              <Icon src={icons.seeAllArrow} width={13} height={8} />
+            </span>
+          </a>
+        </div>
+      </div>
+      <div className="scroll-row flex snap-x gap-[20px] overflow-x-auto p-[20px]">
+        {shown.map((c) => (
+          <OverviewCard key={c.slug} component={c} onOpen={() => onOpen(c)} />
+        ))}
+        {hidden > 0 ? (
+          <a
+            href={href(`/components/${category.slug}`)}
+            className="group grid min-h-[122px] w-[132px] shrink-0 snap-start place-items-center rounded-[10px] border border-dashed border-white/20 px-[16px] text-center transition-colors duration-200 hover:border-[rgba(57,215,231,0.55)] hover:bg-white/[0.03]"
+          >
+            <span>
+              <span className="ds-title block text-ink">+{hidden}</span>
+              <span className="ds-caption flex items-center justify-center gap-[6px] text-[#9eabb3] group-hover:text-ink">
+                See all
+                <Icon src={icons.seeAllArrow} width={13} height={8} />
+              </span>
+            </span>
+          </a>
+        ) : null}
+      </div>
+    </section>
+  )
 }
 
-export function Components({ initial, product }: { initial?: string | null; product: Scope }) {
+function Overview({ onOpen }: { onOpen: (c: ComponentEntry) => void }) {
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState(initial ?? 'modal')
-
-  const results = useMemo(() => components.filter((c) => matches(c, query)), [query])
-  const featured = query.trim() ? results[0] : components.find((c) => c.slug === selected) ?? components[0]
-  const related = (query.trim() ? results : components).filter((c) => c.slug !== featured?.slug).slice(0, 3)
+  const searching = query.trim() !== ''
+  const rows = categories
+    .map((cat) => {
+      const all = components.filter((c) => c.category === cat.name)
+      return { cat, all: all.length, items: all.filter((c) => matchesComponent(c, query)) }
+    })
+    .filter((r) => r.items.length)
+  const matchCount = rows.reduce((n, r) => n + r.items.length, 0)
 
   return (
     <Page>
-      <PageHeader
-        eyebrow="Component library"
-        title="Find the right component"
-        description="Search by component name, user need or implementation pattern."
-        pill="128 components"
+      <Heading title="Components" />
+      <PageSearch
+        className="pt-[20px]"
+        value={query}
+        onChange={setQuery}
+        label="Search components"
+        placeholder="Search components on this page"
+        status={`${matchCount} matching component${matchCount === 1 ? '' : 's'}`}
       />
-
-      <div className="pt-[23px]">
-        <label className="flex h-[52px] items-center gap-[12px] rounded-[10px] border border-white/15 bg-deep px-[16px] transition-colors duration-[120ms] focus-within:border-[rgba(57,215,231,0.7)]">
-          <Icon src={icons.searchLarge} width={20} />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search component library"
-            placeholder="Try “Modal”, “confirm an action” or “overlay”"
-            className="ds-body-lg h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-[#788993]"
-          />
-        </label>
+      <div className="flex flex-col gap-[20px] pt-[12px]">
+        {rows.map((r) => (
+          <CategoryPanel key={r.cat.slug} category={r.cat} items={r.items} all={r.all} searching={searching} onOpen={onOpen} />
+        ))}
+        {rows.length === 0 ? <NoMatches query={query} /> : null}
       </div>
-
-      <div className="flex h-[48px] items-center justify-between">
-        <p className="ds-caption text-ink-3">{query.trim() ? `${results.length} matching components` : 'Recently viewed components'}</p>
-        <p className="ds-caption text-ink-3">Sorted by relevance</p>
-      </div>
-
-      {featured ? (
-        <div className="grid gap-[16px] lg:grid-cols-[minmax(0,763.65fr)_minmax(0,248.16fr)]">
-          <article className="grid min-h-[300px] overflow-hidden rounded-[12px] border border-white/[0.07] bg-panel md:grid-cols-[312.38fr_449.52fr] md:grid-rows-[1fr_auto]">
-            <div className="grid min-h-[234px] place-items-center bg-[#10232c] md:row-span-2">
-              <PreviewMock slug={featured.slug} />
-            </div>
-            <div className="px-[27px] pt-[27px] pb-[14px]">
-              <div className="flex items-center gap-[10px]">
-                <span className="flex h-[25px] items-center gap-[7px] rounded-[23px] bg-[#246c67] px-[10px]">
-                  <span className="size-[7px] rounded-[4px] bg-positive" />
-                  <span className="ds-caption-strong text-[#c9f8eb]">{featured.status}</span>
-                </span>
-                <span className="ds-caption tracking-[0.06em] text-[#8e9da6] uppercase">
-                  {featured.category}
-                </span>
-              </div>
-              <h2 className="pt-[17px] font-inter-semi text-[25px] leading-[37px] font-[630] tracking-[-0.02em] text-ink">
-                {featured.name}
-              </h2>
-              <p className="ds-body max-w-[408px] pt-[9px] text-[#b2bdc3]">{featured.description}</p>
-              <div className="flex gap-[7px] pt-[19px]">
-                {featured.products.map((p) => (
-                  <span
-                    key={p}
-                    className={`ds-caption rounded-[4px] px-[8px] py-[3px] ${
-                      p === product ? 'bg-[rgba(0,185,204,0.16)] text-[#8fdde4] ring-1 ring-[rgba(57,215,231,0.35)]' : 'bg-tag text-tag-ink'
-                    }`}
-                  >
-                    {p}
-                    {p === product ? ' · your product' : ''}
-                  </span>
-                ))}
-              </div>
-              {!featured.products.includes(product) ? (
-                <p className="ds-caption mt-[12px] rounded-[6px] bg-[#2a2338] px-[10px] py-[6px] text-[#e6dbff]">
-                  Not adapted for {product} yet. Use the shared version, or request a {product} variant.
-                </p>
-              ) : null}
-            </div>
-            <div className="px-[27px]">
-              <div className="flex items-center justify-between border-t border-white/[0.07] pt-[14px] pb-[18px]">
-                <span className="ds-body text-link">View component</span>
-                <Icon src={icons.arrowLink} width={18} />
-              </div>
-            </div>
-          </article>
-
-          <aside className="overflow-hidden rounded-[12px] border border-white/[0.07] bg-panel">
-            <p className="ds-caption flex h-[48px] items-center border-b border-white/[0.07] px-[16px] tracking-[0.06em] text-[#8999a2] uppercase">
-              Related components
-            </p>
-            <ul>
-              {related.map((c, i) => (
-                <li key={c.slug} className="border-b border-white/[0.06] last:border-b-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery('')
-                      setSelected(c.slug)
-                    }}
-                    className="flex min-h-[72px] w-full items-center gap-[12px] px-[16px] text-left transition-colors hover:bg-white/[0.04]"
-                  >
-                    <span className="grid size-[33px] shrink-0 place-items-center rounded-[6px] bg-[#243b46]">
-                      <Icon src={relatedIcons[i % 3]} width={17} />
-                    </span>
-                    <span className="grid min-w-0 flex-1 gap-[3px]">
-                      <span className="ds-label text-[#e9edef]">{c.name}</span>
-                      <span className="ds-caption text-[#8c9ba4]">{c.category}</span>
-                    </span>
-                    <Icon src={chevrons[i % 3]} width={16} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        </div>
-      ) : (
-        <div className="rounded-[12px] border border-dashed border-white/12 p-[36px] text-center">
-          <p className="ds-body text-ink-2">No components match “{query.trim()}”.</p>
-          <a
-            href={href('/contribute', { type: 'New component', missing: query.trim() })}
-            className="ds-caption-strong inline-block pt-[6px] text-link hover:underline"
-          >
-            Request a new component →
-          </a>
-        </div>
-      )}
     </Page>
+  )
+}
+
+function NoMatches({ query }: { query: string }) {
+  return (
+    <div className="rounded-[12px] border border-dashed border-white/15 p-[32px] text-center">
+      <p className="ds-body text-ink-2">No components match “{query.trim()}”.</p>
+      <a href={href('/contribute', { type: 'New component', missing: query.trim() })} className="ds-caption-strong inline-block pt-[6px] text-link hover:underline">
+        Request a new component →
+      </a>
+    </div>
+  )
+}
+
+/* Browse (category page) ---------------------------------------------- */
+
+function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <span className="flex items-center gap-[14px] rounded-[8px] bg-[#003741] py-[5px] pr-[6px] pl-[10px] font-inter leading-[normal] text-[#6bc9d6]">
+      <span className="text-[13px]">{label}</span>
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Remove ${label} filter`}
+        className="-my-[4px] grid size-[22px] place-items-center rounded-[6px] text-[17px] leading-none transition-colors duration-[120ms] hover:bg-white/10"
+      >
+        ×
+      </button>
+    </span>
+  )
+}
+
+function Browse({ initial, onOpen }: { initial: ComponentCategory | undefined; onOpen: (c: ComponentEntry) => void }) {
+  const [view, setView] = useStored<View>('tandem.components.view', 'grid')
+  const [filters, setFilters] = useState<Filters>({
+    ...emptyFilters,
+    products: ['Saga', 'Mimir'],
+    categories: initial ? [initial.name] : [],
+  })
+
+  const [query, setQuery] = useState('')
+  const results = useMemo(() => components.filter((c) => matchesFilters(c, filters) && matchesComponent(c, query)), [filters, query])
+  const single = filters.categories.length === 1 ? categories.find((c) => c.name === filters.categories[0]) : undefined
+  const title = single ? single.label : filters.categories.length ? 'Components' : 'All components'
+  const groups = single
+    ? [{ category: single, items: results }]
+    : categories.map((category) => ({ category, items: results.filter((c) => c.category === category.name) })).filter((g) => g.items.length)
+
+  const chips = [
+    ...filters.products.map((p) => ({ key: p, label: p, remove: () => setFilters((f) => ({ ...f, products: f.products.filter((x) => x !== p) })) })),
+    ...(filters.both ? [{ key: 'both', label: 'Both', remove: () => setFilters((f) => ({ ...f, both: false })) }] : []),
+    ...(filters.status !== 'All'
+      ? [{ key: 'status', label: filters.status, remove: () => setFilters((f) => ({ ...f, status: 'All' as const })) }]
+      : []),
+  ]
+
+  const list = (items: ComponentEntry[]) =>
+    view === 'grid' ? (
+      <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-4">
+        {items.map((c) => (
+          <BrowseCard key={c.slug} component={c} onOpen={() => onOpen(c)} />
+        ))}
+      </div>
+    ) : (
+      <div className="flex flex-col gap-[12px]">
+        {items.map((c) => (
+          <BrowseRow key={c.slug} component={c} onOpen={() => onOpen(c)} />
+        ))}
+      </div>
+    )
+
+  return (
+    <Page>
+      <Breadcrumbs items={[{ label: 'Components', href: href('/components') }, { label: title }]} />
+      <div className="flex flex-col gap-[17px]">
+        <div className="flex flex-wrap items-start justify-between gap-[16px]">
+          <Heading title={title} />
+          <ViewSwitcher view={view} onChange={setView} />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-[16px]">
+          <div className="flex flex-wrap items-center gap-x-[24px] gap-y-[10px] font-inter text-[14px] leading-[normal] text-[#b2bec8]">
+            <span>Products</span>
+            <span aria-hidden>|</span>
+            {chips.length ? chips.map((c) => <Chip key={c.key} label={c.label} onRemove={c.remove} />) : <span className="text-ink-3">All products</span>}
+          </div>
+          <div className="flex items-center gap-[10px]">
+            <PageSearch className="sm:w-[260px]" value={query} onChange={setQuery} label={`Search ${title.toLowerCase()}`} placeholder="Search on this page" />
+            <FiltersControl value={filters} count={chips.length} onApply={setFilters} />
+          </div>
+        </div>
+      </div>
+
+      <div className="pt-[24px]">
+        {results.length === 0 ? (
+          <div className="rounded-[16px] border border-dashed border-white/15 p-[36px] text-center">
+            <p className="ds-body text-ink-2">No components match these filters.</p>
+            <div className="flex justify-center gap-[16px] pt-[8px]">
+              <button type="button" onClick={() => { setFilters(emptyFilters); setQuery('') }} className="ds-caption-strong text-link hover:underline">
+                Clear filters
+              </button>
+              <a href={href('/contribute', { type: 'New component' })} className="ds-caption-strong text-link hover:underline">
+                Request a component →
+              </a>
+            </div>
+          </div>
+        ) : single ? (
+          list(results)
+        ) : (
+          <div className="flex flex-col gap-[28px]">
+            {groups.map((g) => (
+              <section key={g.category.slug} aria-label={g.category.label} className="flex flex-col gap-[12px]">
+                <h2 className="ds-title text-ink">{g.category.label}</h2>
+                {list(g.items)}
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
+    </Page>
+  )
+}
+
+/* Route ---------------------------------------------------------------- */
+
+export function Components({ category, slug, selected, product }: { category?: string; slug?: string; selected: string | null; product: ProductName }) {
+  const path = category ? `/components/${category}` : '/components'
+  const onOpen = useCallback((c: ComponentEntry) => navigate(path, { c: c.slug }), [path])
+  const onClose = useCallback(() => navigate(path), [path])
+
+  const browseCategory = findCategory(category)
+  const open = components.find((c) => c.slug === selected)
+  const detail = slug && browseCategory ? components.find((c) => c.slug === slug && c.category === browseCategory.name) : undefined
+
+  // Component page: /components/:category/:slug
+  if (detail && browseCategory) return <ComponentPage component={detail} category={browseCategory} product={product} />
+
+  const page = !slug && category && (browseCategory || category === 'all') ? <Browse initial={browseCategory} onOpen={onOpen} /> : <Overview onOpen={onOpen} />
+
+  return (
+    <>
+      {page}
+      {open ? <PreviewDialog component={open} product={product} onClose={onClose} /> : null}
+    </>
   )
 }

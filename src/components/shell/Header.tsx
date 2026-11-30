@@ -48,7 +48,7 @@ export function Header({ onOpenMenu, showSearch = true }: { onOpenMenu: () => vo
         </button>
 
         {showSearch ? (
-        <div className="relative min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1 xl:max-w-[640px]">
           <div className="flex h-[40px] items-center rounded-[12px] border border-[#3f4d57] bg-white/[0.02] px-[14px] focus-within:border-[#73808a]">
             <Icon src={icons.search} width={20} />
             <input
@@ -131,9 +131,8 @@ export function Header({ onOpenMenu, showSearch = true }: { onOpenMenu: () => vo
             </div>
           ) : null}
         </div>
-        ) : (
-          <div className="flex-1" />
-        )}
+        ) : null}
+        <div className={`flex-1 ${showSearch ? 'hidden xl:block' : ''}`} />
 
         <button
           type="button"

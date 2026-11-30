@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { components } from './data/components'
+import { categoryOf, componentPath, components, findCategory } from './data/components'
 import { Header } from './components/shell/Header'
 import { Sidebar, type Product } from './components/shell/Sidebar'
 import { GUIDE_KEY, GettingStartedPanel } from './components/GettingStarted'
@@ -9,11 +9,14 @@ import { href, useRoute, type Route } from './lib/router'
 import { recordVisit, useStored } from './lib/storage'
 import { Components } from './pages/Components'
 import { Contribute } from './pages/Contribute'
+import { Decisions } from './pages/Decisions'
 import { Home } from './pages/Home'
 import { Placeholder } from './pages/Placeholder'
 import { FoundationPage } from './pages/foundations/FoundationPage'
 import { FoundationsOverview } from './pages/foundations/FoundationsOverview'
 import { TokenPage } from './pages/foundations/TokenPage'
+import { IconPage } from './pages/foundations/IconPage'
+import { findIcon } from './data/icons'
 
 function NotFound() {
   return (
@@ -31,8 +34,11 @@ function NotFound() {
 function trackVisit(route: Route) {
   const [first, second, third] = route.segments
   if (first === 'components') {
-    const c = components.find((x) => x.slug === route.query.get('c'))
-    if (c) recordVisit({ path: `/components?c=${c.slug}`, label: c.name, meta: `Component · ${c.category}`, kind: 'Component' })
+    const cat = findCategory(second)
+    const c = third
+      ? components.find((x) => x.slug === third && categoryOf(x) === cat)
+      : components.find((x) => x.slug === route.query.get('c'))
+    if (c) recordVisit({ path: componentPath(c), label: c.name, meta: `Component · ${c.category}`, kind: 'Component' })
     return
   }
   if (first !== 'foundations' || !second) return
@@ -40,6 +46,11 @@ function trackVisit(route: Route) {
   if (!foundation) return
   if (!third) {
     recordVisit({ path: `/foundations/${foundation.slug}`, label: foundation.name, meta: 'Foundation', kind: 'Foundation' })
+    return
+  }
+  if (foundation.slug === 'iconography' && third === 'icons') {
+    const icon = findIcon(route.segments[3])
+    if (icon) recordVisit({ path: `/foundations/iconography/icons/${icon.slug}`, label: icon.name, meta: `Icon · ${icon.token}`, kind: 'Token' })
     return
   }
   const found = findToken(foundation, third)
@@ -63,15 +74,18 @@ function HelpPage() {
 }
 
 function renderRoute(route: Route, product: Product) {
-  const [first, second, third] = route.segments
+  const [first, second, third, fourth] = route.segments
   const scope: Scope = product === 'saga' ? 'Saga' : 'Mimir'
   switch (first) {
     case undefined:
       return <Home product={product} />
     case 'components':
-      return <Components key={route.query.get('c') ?? ''} initial={route.query.get('c')} product={scope} />
+      // Keyed by category only, so opening/closing a preview (?c=) keeps filters and scroll.
+      return <Components key={`${second ?? ''}/${third ?? ''}`} category={second} slug={third} selected={route.query.get('c')} product={scope} />
     case 'contribute':
       return <Contribute key={route.query.toString()} query={route.query} />
+    case 'decisions':
+      return <Decisions focus={route.query.get('d')} />
     case 'templates':
       return <Placeholder title="Templates" />
     case 'settings':
@@ -83,6 +97,10 @@ function renderRoute(route: Route, product: Product) {
       const foundation = findFoundation(second)
       if (!foundation) return <NotFound />
       if (!third) return <FoundationPage foundation={foundation} section={route.query.get('section')} product={scope} />
+      if (foundation.slug === 'iconography' && third === 'icons') {
+        const icon = findIcon(fourth)
+        return icon ? <IconPage key={icon.slug} icon={icon} product={scope} /> : <NotFound />
+      }
       const found = findToken(foundation, third)
       if (!found) return <NotFound />
       return <TokenPage key={third} foundation={foundation} group={found.group} token={found.token} product={scope} />
@@ -98,7 +116,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    const titles: Record<string, string> = { components: 'Components', foundations: 'Foundations', contribute: 'Contribute' }
+    const titles: Record<string, string> = { components: 'Components', foundations: 'Foundations', contribute: 'Contribute', decisions: 'Decisions' }
     document.title = `${titles[route.segments[0] ?? ''] ?? 'Home'} · Tandem`
     trackVisit(route)
   }, [route])

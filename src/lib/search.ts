@@ -1,11 +1,13 @@
-import { Box, Hash, Layers } from 'lucide-react'
-import { components } from '../data/components'
+import { Box, Hash, Layers, Scale, Shapes } from 'lucide-react'
+import { componentPath, components } from '../data/components'
+import { decisions } from '../data/decisions'
+import { libraryIcons } from '../data/icons'
 import { foundations } from '../data/foundations'
 
-export type SearchKind = 'foundation' | 'token' | 'component'
+export type SearchKind = 'foundation' | 'token' | 'component' | 'decision' | 'icon'
 export type SearchResult = { id: string; label: string; meta: string; path: string; kind: SearchKind; swatch?: string }
 
-export const kindIcon = { foundation: Layers, token: Hash, component: Box }
+export const kindIcon = { foundation: Layers, token: Hash, component: Box, decision: Scale, icon: Shapes }
 
 export const searchIndex: SearchResult[] = [
   ...foundations.map<SearchResult>((f) => ({
@@ -31,8 +33,22 @@ export const searchIndex: SearchResult[] = [
     id: `c-${c.slug}`,
     label: c.name,
     meta: `Component · ${c.category}`,
-    path: `/components?c=${c.slug}`,
+    path: componentPath(c),
     kind: 'component',
+  })),
+  ...libraryIcons.map<SearchResult>((ic) => ({
+    id: `i-${ic.slug}`,
+    label: `${ic.name} icon`,
+    meta: `Icon · ${ic.token} · ${ic.lucide}`,
+    path: `/foundations/iconography/icons/${ic.slug}`,
+    kind: 'icon',
+  })),
+  ...decisions.map<SearchResult>((d) => ({
+    id: `d-${d.id}`,
+    label: d.title,
+    meta: `Decision · ${d.id} · ${d.status}`,
+    path: `/decisions?d=${d.id}`,
+    kind: 'decision',
   })),
 ]
 

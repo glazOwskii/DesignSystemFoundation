@@ -65,8 +65,8 @@
   --color-panel-line: #2c3943;
   --color-card: #465560;
   --color-card-line: #586772;
-  --color-form: #1b2730;
-  --color-form-line: #2c3943;
+  --color-form: #3d4c57;
+  --color-form-line: #586771;
   --color-field: #111b22;
   --color-field-line: #3a4954;
   --color-deep: #111b22;
@@ -280,6 +280,19 @@
 /* Interactive card: dark resting surface, cyan light on hover/focus. Glow = clickable.
    Static panels must not use this class. */
 @layer components {
+  /* Horizontally scrolling card row with a slim scrollbar. */
+  .scroll-row {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    overscroll-behavior-x: contain;
+  }
+  .scroll-row::-webkit-scrollbar {
+    height: 6px;
+  }
+  .scroll-row::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.18);
+  }
   .card-glow {
     position: relative;
     isolation: isolate;
@@ -330,6 +343,11 @@
 }
 
 @layer base {
+  /* Accent used by component previews. Product scopes override these (see accentVars). */
+  :root {
+    --accent: #00b3c8;
+    --on-accent: #0c1923;
+  }
   html,
   body,
   #root {

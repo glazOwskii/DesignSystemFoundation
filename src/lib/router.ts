@@ -21,10 +21,14 @@ function readRoute(): Route {
 export function useRoute() {
   const [route, setRoute] = useState(readRoute)
   useEffect(() => {
+    let lastPath = readRoute().path
     const onChange = () => {
       const next = readRoute()
+      const samePage = next.path === lastPath
+      lastPath = next.path
       setRoute(next)
-      if (!next.query.get('section')) window.scrollTo({ top: 0 })
+      // Query-only changes (e.g. opening a component preview) keep the scroll position.
+      if (!samePage && !next.query.get('section')) window.scrollTo({ top: 0 })
     }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)

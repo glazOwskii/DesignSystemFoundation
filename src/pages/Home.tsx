@@ -163,7 +163,7 @@ export function Home({ product }: { product: Product }) {
         <p className="ds-body pt-[2px] text-[#93a1aa]">Open a section, or jump straight to what you use most.</p>
         <div className="grid gap-[12px] pt-[14px] md:grid-cols-3">
           {library.map((c) => (
-            <div key={c.title} className="card-glow group flex flex-col gap-[14px] rounded-[12px] p-[16px]">
+            <div key={c.title} className="card-glow group flex flex-col gap-[14px] rounded-[12px] bg-none bg-card p-[16px]">
               <div className="flex items-center gap-[12px]">
                 <span className="grid size-[36px] shrink-0 place-items-center rounded-[8px] bg-[rgba(0,185,204,0.1)] ring-1 ring-[rgba(97,211,221,0.18)] transition-colors duration-[200ms] group-hover:bg-[rgba(0,185,204,0.18)]">
                   <Icon src={c.icon} width={18} />

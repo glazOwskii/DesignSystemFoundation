@@ -8,6 +8,7 @@ const primaryNav = [
   { label: 'Home', path: '/', icon: icons.home },
   { label: 'Components', path: '/components', icon: icons.components },
   { label: 'Foundations', path: '/foundations', icon: icons.foundations },
+  { label: 'Decisions', path: '/decisions', icon: icons.decisions },
   { label: 'Templates', path: '/templates', icon: icons.templates },
   { label: 'Contribute', path: '/contribute', icon: icons.contribute },
 ]

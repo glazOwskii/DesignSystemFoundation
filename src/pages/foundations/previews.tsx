@@ -261,6 +261,16 @@ export function TokenVisual({
   }
 
   if (kind === 'elevation') {
+    if (groupId === 'overlay') {
+      return (
+        <div className={`relative overflow-hidden rounded-[4.354px] bg-[#1f2a34] ${hero ? 'h-[130px] w-[220px]' : 'h-[40px] w-[70px]'}`}>
+          <div className={`absolute inset-x-[10%] top-[18%] rounded-[2px] bg-[#465560] ${hero ? 'h-[14px]' : 'h-[4px]'}`} />
+          <div className={`absolute inset-x-[10%] top-[38%] rounded-[2px] bg-[#465560] ${hero ? 'h-[14px]' : 'h-[4px]'}`} />
+          <div className="absolute inset-0 bg-[rgba(11,27,37,0.6)] backdrop-blur-[3px]" />
+          <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[3px] border border-white/10 bg-[#2a3944] ${hero ? 'h-[70px] w-[110px]' : 'h-[20px] w-[34px]'}`} />
+        </div>
+      )
+    }
     if (groupId === 'layers') {
       const level = ['layer-dropdown', 'layer-sticky', 'layer-modal', 'layer-toast'].indexOf(token.slug)
       return (

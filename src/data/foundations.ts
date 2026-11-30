@@ -71,13 +71,16 @@ export const foundations: Foundation[] = [
     name: 'Colors',
     summary: 'Neutral surfaces for structure, cyan for action and selection, and status colors for feedback.',
     intro:
-      'Our palette is deliberately quiet. Layered neutrals create depth and hierarchy, a single cyan accent marks what is interactive, and status colors are used only to communicate state.',
+      'Our palette is deliberately quiet. Shared neutrals create depth and hierarchy, a single accent marks what is interactive, and status colors are used only to communicate state. Each product swaps in its own accent: cyan for Mimir, blue and purple for Saga.',
     owner: 'Core UI',
     updated: '4 days ago',
     rules: [
       { title: 'One accent per view', text: 'Use action.primary for the single most important action. Secondary actions use outlines.' },
       { title: 'Never rely on color alone', text: 'Pair status colors with an icon or label so meaning survives color blindness.' },
       { title: 'Layer, do not outline', text: 'Separate regions with surface steps first; add borders only when surfaces touch.' },
+      { title: 'One neutral scale, two accents', text: 'Saga and Mimir share every surface and text color. Only the product accent differs — never the background.' },
+      { title: 'Name colors by role', text: 'Use critical, warning, positive and info — not “Saga red” or “Mimir green”. Orange means warning and nothing else.' },
+      { title: 'One secondary accent', text: 'Saga purple is the only secondary accent. Channel and tag colors use it instead of new purples.' },
     ],
     groups: [
       {
@@ -237,8 +240,9 @@ export const foundations: Foundation[] = [
             name: 'Warning',
             token: 'color.status.warning',
             value: '#F5B94A',
-            description: 'Situations that need attention but are not blocking.',
-            use: ['Warning banners', 'Deprecated badges'],
+            description: 'Situations that need attention but are not blocking. The only orange in the system.',
+            use: ['Warning banners', 'Deprecated badges', 'Priority P1 badges'],
+            avoid: ['Decoration or highlights', 'Required fields — use the required marker and text instead', 'Clocks or time zones'],
           },
           {
             slug: 'status-critical',
@@ -260,29 +264,63 @@ export const foundations: Foundation[] = [
         ],
       },
       {
+        id: 'form',
+        name: 'Form states',
+        description: 'One set of field colors for both products. Replaces Saga orange required fields and Mimir dark fields.',
+        tokens: [
+          { slug: 'field-background', name: 'Field', token: 'color.field.background', value: '#202F39', description: 'Background of text fields, selects and text areas.', use: ['Inputs in forms and dialogs'] },
+          { slug: 'field-border', name: 'Field border', token: 'color.field.border', value: '#63727C', description: 'Default field outline. Meets 3:1 against the field and form surface.' },
+          { slug: 'field-focus', name: 'Focus', token: 'color.field.focus', value: '#39D7E7', description: 'Focused field border and focus ring. Product accent may override.', specs: [{ label: 'Alias of', value: 'color.accent.selected' }] },
+          { slug: 'field-invalid', name: 'Invalid', token: 'color.field.invalid', value: '#FF5580', description: 'Border and message for fields with an error, including empty required fields after submit.', specs: [{ label: 'Alias of', value: 'color.status.critical' }], avoid: ['Showing errors before the user has interacted'] },
+          { slug: 'field-disabled', name: 'Disabled', token: 'color.field.disabled', value: '#2A3843', description: 'Background for disabled and read-only fields. Text uses color.text.muted.' },
+        ],
+      },
+      {
         id: 'brand',
-        name: 'Product marks',
-        description: 'Product-specific identity colors. The only colors that differ between Saga and Mimir.',
+        name: 'Product accents',
+        description: 'Semantic product accent. Mimir uses cyan, Saga uses blue with a purple secondary. The only colors that differ between the products.',
         tokens: [
           {
-            slug: 'brand-saga',
-            name: 'Saga mark',
-            token: 'color.brand.saga',
-            value: '#00B9CC',
-            scope: 'Saga',
-            description: 'Saga logo tile and product switcher.',
-            use: ['Saga product mark', 'Saga onboarding illustrations'],
-            avoid: ['Inside Mimir screens'],
+            slug: 'brand-mimir',
+            name: 'Mimir',
+            token: 'color.accent.mimir',
+            value: '#42ADC1',
+            scope: 'Mimir',
+            description: 'Mimir product accent. Selected states, focus and the primary action inside Mimir.',
+            specs: [{ label: 'Replaces', value: 'color.brand.mimir' }],
+            use: ['Primary actions in Mimir', 'Selected rows and active tabs in Mimir', 'Mimir product mark'],
+            avoid: ['Inside Saga screens', 'Large background areas'],
           },
           {
-            slug: 'brand-mimir',
-            name: 'Mimir mark',
-            token: 'color.brand.mimir',
-            value: '#73CED8',
+            slug: 'accent-mimir-subtle',
+            name: 'Mimir light',
+            token: 'color.accent.mimir.subtle',
+            value: '#82C7D3',
             scope: 'Mimir',
-            description: 'Mimir logo glyph and product switcher.',
-            use: ['Mimir product mark', 'Mimir onboarding illustrations'],
-            avoid: ['Inside Saga screens'],
+            description: 'Lighter Mimir accent for text links, icons and badges on dark surfaces.',
+            use: ['Links and icon accents in Mimir', 'Media-type badges'],
+            avoid: ['Button backgrounds'],
+          },
+          {
+            slug: 'brand-saga',
+            name: 'Saga blue',
+            token: 'color.accent.saga.blue',
+            value: '#1479E8',
+            scope: 'Saga',
+            description: 'Saga product accent. Selected states, focus and the primary action inside Saga.',
+            specs: [{ label: 'Replaces', value: 'color.brand.saga' }, { label: 'Text on top', value: '#FFFFFF' }],
+            use: ['Primary actions in Saga', 'Active planning tabs', 'Saga product mark'],
+            avoid: ['Inside Mimir screens', 'Dark text on top — use white'],
+          },
+          {
+            slug: 'accent-saga-purple',
+            name: 'Saga purple',
+            token: 'color.accent.saga.purple',
+            value: '#8B18EE',
+            scope: 'Saga',
+            description: 'Secondary Saga accent for channels, tags and highlights.',
+            use: ['Channel badges such as TV', 'Highlights in planning views'],
+            avoid: ['Primary actions', 'Status — use status colors'],
           },
         ],
       },
@@ -301,6 +339,7 @@ export const foundations: Foundation[] = [
       { title: 'One H1 per page', text: 'Use Heading 1 once. Use lower heading steps to build hierarchy, not bold body text.' },
       { title: 'Keep lines readable', text: 'Limit body text to 60–75 characters per line.' },
       { title: 'Sentence case', text: 'Write headings, buttons and labels in sentence case. Only overlines are uppercase.' },
+      { title: 'Embedded widgets inherit', text: 'A Mimir widget inside Saga (and the other way round) uses the host’s font tokens. Never bundle a font with a widget.' },
     ],
     groups: [
       {
@@ -347,6 +386,8 @@ export const foundations: Foundation[] = [
           { slug: 'body', name: 'Body', token: 'type.body.default', value: '16/24', description: 'Default paragraph text.', specs: [{ label: 'Weight', value: 'Regular 400' }, { label: 'Letter spacing', value: '0' }] },
           { slug: 'label', name: 'Label', token: 'type.label', value: '14/20', description: 'Form labels, buttons and tabs.', specs: [{ label: 'Weight', value: 'Semi Bold 600' }, { label: 'Letter spacing', value: '+0.5%' }] },
           { slug: 'caption', name: 'Caption', token: 'type.caption', value: '12/16', description: 'Metadata, helper text and timestamps.', specs: [{ label: 'Weight', value: 'Regular 400' }, { label: 'Letter spacing', value: '+1%' }] },
+          { slug: 'dense-body', name: 'Dense body', token: 'type.dense.body', value: '13/20', description: 'Default text in tool views: lists, tables, widgets and inspectors.', specs: [{ label: 'Weight', value: 'Regular 400' }, { label: 'Letter spacing', value: '0' }] },
+          { slug: 'dense-label', name: 'Dense label', token: 'type.dense.label', value: '13/18', description: 'Labels, tabs and buttons in compact density.', specs: [{ label: 'Weight', value: 'Semi Bold 600' }, { label: 'Letter spacing', value: '+0.5%' }] },
           { slug: 'overline', name: 'Overline', token: 'type.overline', value: '11/16', description: 'Section eyebrows. Always uppercase.', specs: [{ label: 'Weight', value: 'Bold 700' }, { label: 'Letter spacing', value: '+8%' }] },
         ],
       },
@@ -365,6 +406,7 @@ export const foundations: Foundation[] = [
       { title: 'Related things sit closer', text: 'Space inside a group is always smaller than space between groups.' },
       { title: 'Stay on the scale', text: 'If a value is not on the scale, round to the nearest step rather than inventing one.' },
       { title: 'Prefer gap over margin', text: 'Use flex or grid gap so spacing is owned by the parent, not the child.' },
+      { title: 'Pick a density, not a size', text: 'Choose compact or comfortable for a view and let the tokens set heights, icons and padding. Do not shrink single components.' },
     ],
     groups: [
       {
@@ -392,6 +434,19 @@ export const foundations: Foundation[] = [
           { slug: 'inset-panel', name: 'Panel inset', token: 'space.inset.panel', value: '24px', description: 'Padding inside panels, dialogs and drawers.', specs: [{ label: 'Alias of', value: 'space.6' }] },
           { slug: 'gap-stack', name: 'Stack gap', token: 'space.gap.stack', value: '8px', description: 'Vertical gap between stacked related items.', specs: [{ label: 'Alias of', value: 'space.2' }] },
           { slug: 'gap-section', name: 'Section gap', token: 'space.gap.section', value: '32px', description: 'Vertical gap between page sections.', specs: [{ label: 'Alias of', value: 'space.8' }] },
+        ],
+      },
+      {
+        id: 'density',
+        name: 'Density',
+        description: 'Control sizes for the two densities. Compact is the default for tool views in both products; comfortable is for forms and settings.',
+        tokens: [
+          { slug: 'control-compact', name: 'Control height · compact', token: 'size.control.compact', value: '28px', description: 'Buttons, inputs and tabs in lists, toolbars and widgets.', specs: [{ label: 'Icon size', value: '16px' }, { label: 'Type', value: 'type.dense.label' }] },
+          { slug: 'control-comfortable', name: 'Control height · comfortable', token: 'size.control.comfortable', value: '36px', description: 'Buttons and inputs in forms, dialogs and settings.', specs: [{ label: 'Icon size', value: '20px' }, { label: 'Type', value: 'type.label' }] },
+          { slug: 'row-compact', name: 'Row height · compact', token: 'size.row.compact', value: '40px', description: 'Rows in feeds, rundowns and asset lists.' },
+          { slug: 'row-comfortable', name: 'Row height · comfortable', token: 'size.row.comfortable', value: '56px', description: 'Rows with a thumbnail or two lines of metadata.' },
+          { slug: 'icon-compact', name: 'Icon · compact', token: 'icon.size.compact', value: '16px', description: 'Icons in compact controls and the top bar.', specs: [{ label: 'Alias of', value: 'icon.size.md' }] },
+          { slug: 'icon-comfortable', name: 'Icon · comfortable', token: 'icon.size.comfortable', value: '20px', description: 'Icons in comfortable controls and the rail.', specs: [{ label: 'Alias of', value: 'icon.size.lg' }] },
         ],
       },
     ],
@@ -430,6 +485,8 @@ export const foundations: Foundation[] = [
           { slug: 'grid-gutter', name: 'Gutter', token: 'grid.gutter', value: '24px', description: 'Space between columns. 16 px at small.' },
           { slug: 'content-max', name: 'Content max width', token: 'layout.content.max', value: '1200px', description: 'Maximum width of page content.' },
           { slug: 'sidebar-width', name: 'Sidebar width', token: 'layout.sidebar.width', value: '240px', description: 'Expanded navigation sidebar.' },
+          { slug: 'rail-width', name: 'Rail width', token: 'layout.rail.width', value: '64px', description: 'Collapsed navigation rail with icon-only nav items. Shared by Saga and Mimir.' },
+          { slug: 'inspector-width', name: 'Inspector width', token: 'layout.inspector.width', value: '360px', description: 'Detail panel for metadata (Mimir) and story planning (Saga).' },
         ],
       },
     ],
@@ -484,6 +541,7 @@ export const foundations: Foundation[] = [
     rules: [
       { title: 'Lighter means higher', text: 'Raise an element by stepping up a surface color before reaching for a shadow.' },
       { title: 'Use the layer tokens', text: 'Never hard-code z-index values. Pick the layer that describes the element.' },
+      { title: 'One scrim for every dialog', text: 'Dim and blur the page behind every modal the same way in both products.' },
     ],
     groups: [
       {
@@ -508,20 +566,30 @@ export const foundations: Foundation[] = [
           { slug: 'layer-toast', name: 'Toast', token: 'layer.toast', value: '1400', description: 'Notifications above everything else.' },
         ],
       },
+      {
+        id: 'overlay',
+        name: 'Overlay',
+        description: 'The backdrop behind dialogs and drawers. Replaces the different Saga and Mimir treatments.',
+        tokens: [
+          { slug: 'scrim', name: 'Scrim', token: 'elevation.scrim', value: 'rgba(11, 27, 37, 0.6) · blur 8px', description: 'Dims and blurs the page behind modals, drawers and the form dialog.', specs: [{ label: 'Color', value: 'rgba(11, 27, 37, 0.6)' }, { label: 'Backdrop filter', value: 'blur(8px)' }, { label: 'Layer', value: 'layer.modal' }], use: ['Form dialogs', 'Modals and alert dialogs', 'Drawers'], avoid: ['Popovers and menus — they need no scrim'] },
+        ],
+      },
     ],
   },
   {
     slug: 'iconography',
     kind: 'icon',
     name: 'Iconography',
-    summary: 'Outline icons from Lucide in four sizes with one consistent stroke weight.',
+    summary: 'A curated library of Lucide outline icons, one meaning per icon, in four sizes with one stroke weight.',
     intro:
-      'We use the Lucide outline set across both products. Icons support labels; they rarely replace them.',
+      'Saga and Mimir share one curated set of Lucide outline icons. Each icon has a single meaning in both products, so the same action always looks the same. Icons support labels; they rarely replace them.',
     owner: 'Core UI',
     updated: '3 weeks ago',
     rules: [
       { title: 'Label icon-only buttons', text: 'Every icon-only button needs an accessible name and a tooltip.' },
       { title: 'Match text color', text: 'Icons inherit the color of the text next to them unless they show status.' },
+      { title: 'One icon, one meaning', text: 'Use the approved icon for a meaning in both products. Request a new icon instead of reusing one for something else.' },
+      { title: 'Logos are not icons', text: 'Product marks and channel logos keep their own colors and are never redrawn in the icon style.' },
     ],
     groups: [
       {
@@ -530,8 +598,8 @@ export const foundations: Foundation[] = [
         description: 'Pick the size that matches the adjacent text.',
         tokens: [
           { slug: 'icon-sm', name: 'Small', token: 'icon.size.sm', value: '14px', description: 'Inside tags, captions and dense tables.' },
-          { slug: 'icon-md', name: 'Medium', token: 'icon.size.md', value: '16px', description: 'Default. Buttons, inputs and navigation.' },
-          { slug: 'icon-lg', name: 'Large', token: 'icon.size.lg', value: '20px', description: 'Card headers and empty states.' },
+          { slug: 'icon-md', name: 'Medium', token: 'icon.size.md', value: '16px', description: 'Default. Buttons, inputs and navigation. Used by compact density.', specs: [{ label: 'Alias', value: 'icon.size.compact' }] },
+          { slug: 'icon-lg', name: 'Large', token: 'icon.size.lg', value: '20px', description: 'Card headers, empty states and comfortable density.', specs: [{ label: 'Alias', value: 'icon.size.comfortable' }] },
           { slug: 'icon-xl', name: 'Extra large', token: 'icon.size.xl', value: '24px', description: 'Feature highlights only.' },
         ],
       },
@@ -601,3 +669,38 @@ export function findToken(foundation: Foundation, slug: string) {
   }
   return undefined
 }
+
+/* Legacy color map ---------------------------------------------------- */
+
+export type LegacyColor = {
+  product: 'Saga' | 'Mimir'
+  name: string
+  /** Approximate value sampled from screenshots of the current apps. */
+  legacy: string
+  /** Foundation token slug in Colors that replaces it. */
+  replacement: string
+  note?: string
+}
+
+/** Current product colors and the Tandem token that replaces each one. Values are approximate. */
+export const legacyColors: LegacyColor[] = [
+  { product: 'Saga', name: 'Saga bg', legacy: '#0D1117', replacement: 'surface-sidebar', note: 'Use the shared surface scale; Saga is no longer darker than Mimir.' },
+  { product: 'Mimir', name: 'Mimir bg', legacy: '#111A22', replacement: 'surface-sidebar' },
+  { product: 'Mimir', name: 'Mimir grå', legacy: '#222A33', replacement: 'surface-canvas' },
+  { product: 'Mimir', name: 'Mimir lys grå', legacy: '#4E5964', replacement: 'surface-card' },
+  { product: 'Saga', name: 'Saga Ikon', legacy: '#B9BABC', replacement: 'text-secondary', note: 'Icons use text colors, not a separate icon gray.' },
+  { product: 'Mimir', name: 'Mimir grå tekst', legacy: '#B4BEC6', replacement: 'text-secondary' },
+  { product: 'Mimir', name: 'Mimir hvit tekst', legacy: '#EEF0F0', replacement: 'text-primary' },
+  { product: 'Saga', name: 'Saga Highlight', legacy: '#0076F5', replacement: 'brand-saga', note: 'Saga accent. Primary buttons, selection and focus in Saga.' },
+  { product: 'Mimir', name: 'Mimir highlight', legacy: '#38AFC7', replacement: 'brand-mimir', note: 'Mimir accent. Replaces white primary buttons in Mimir dialogs.' },
+  { product: 'Mimir', name: 'Mimir cyan tekst', legacy: '#88CAD6', replacement: 'accent-mimir-subtle' },
+  { product: 'Mimir', name: 'Mimir lys cyan', legacy: '#78E7FA', replacement: 'accent-selected' },
+  { product: 'Mimir', name: 'Mimir mørk cyan', legacy: '#0D3540', replacement: 'accent-surface' },
+  { product: 'Saga', name: 'Saga Rød', legacy: '#FF3A4B', replacement: 'status-critical', note: 'One critical red for both products.' },
+  { product: 'Mimir', name: 'Mimir rød', legacy: '#F96582', replacement: 'status-critical' },
+  { product: 'Saga', name: 'Saga varsel', legacy: '#FF9100', replacement: 'status-warning', note: 'Orange is only for warnings — not for clocks, required fields or decoration.' },
+  { product: 'Mimir', name: 'Mimir grønn', legacy: '#6EDBB4', replacement: 'status-positive' },
+  { product: 'Saga', name: 'Saga lilla (Documentation bar)', legacy: '#8B00FF', replacement: 'accent-saga-purple', note: 'Three Saga purples become one secondary accent.' },
+  { product: 'Saga', name: 'Saga lilla (badges)', legacy: '#66347E', replacement: 'accent-saga-purple' },
+  { product: 'Saga', name: 'Saga lilla (highlight)', legacy: '#B42EF7', replacement: 'accent-saga-purple' },
+]

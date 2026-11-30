@@ -1,12 +1,19 @@
-import { ArrowRight, ChevronDown, MessageSquarePlus } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
+import { PageSearch, matchesQuery } from '../../components/PageSearch'
 import { foundations, principles, tokenCount } from '../../data/foundations'
 import { href } from '../../lib/router'
-import { OutlineButton, Page, PageHeader, PrimaryButton, SectionHeading } from '../../components/ui'
+import { Page, PageHeader, SectionHeading } from '../../components/ui'
+import { RequestCallout } from './RequestCallout'
 import { FoundationThumb } from './previews'
 import { foundationIcon } from './foundationIcons'
 
 export function FoundationsOverview() {
   const total = foundations.reduce((n, f) => n + tokenCount(f), 0)
+  const [query, setQuery] = useState('')
+  const visible = foundations.filter(
+    (f) => matchesQuery(query, f.name, f.summary) || f.groups.some((g) => g.tokens.some((t) => matchesQuery(query, t.name, t.token))),
+  )
 
   return (
     <Page>
@@ -19,7 +26,7 @@ export function FoundationsOverview() {
 
       {/* Principles */}
       <section aria-labelledby="principles-title" className="pt-[20px]">
-        <details className="group overflow-hidden rounded-[12px] border border-white/[0.07] bg-panel">
+        <details className="group overflow-hidden rounded-[12px] border border-white/[0.07] bg-[#18313a]">
           <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-[16px] gap-y-[10px] px-[18px] py-[14px] marker:content-none">
             <div className="mr-auto min-w-[150px]">
               <p className="ds-overline text-eyebrow">Design principles</p>
@@ -67,14 +74,23 @@ export function FoundationsOverview() {
           aside={<span className="ds-caption text-ink-3">Shared by Saga + Mimir</span>}
         />
 
-        <ul className="grid gap-[11px] pt-[11px]">
-          {foundations.map((f) => {
+        <PageSearch
+          className="pt-[12px]"
+          value={query}
+          onChange={setQuery}
+          label="Search foundations"
+          placeholder="Search foundations and tokens"
+          status={`${visible.length} matching foundation${visible.length === 1 ? '' : 's'}`}
+        />
+
+        <ul className="grid gap-[11px] pt-[12px]">
+          {visible.map((f) => {
             const FIcon = foundationIcon[f.kind]
             return (
               <li key={f.slug}>
                 <a
                   href={href(`/foundations/${f.slug}`)}
-                  className="card-glow group grid items-center gap-x-[16px] gap-y-[14px] rounded-[12px] p-[18px] md:grid-cols-[minmax(0,1fr)_260px_auto]"
+                  className="card-glow group grid items-center bg-none bg-card gap-x-[16px] gap-y-[14px] rounded-[12px] p-[18px] md:grid-cols-[minmax(0,1fr)_260px_auto]"
                 >
                   <div className="flex min-w-0 items-start gap-[12px]">
                     <span className="grid size-[40px] shrink-0 place-items-center rounded-[8px] bg-[rgba(0,185,204,0.1)] text-[#54d3de] ring-1 ring-[rgba(97,211,221,0.18)] transition-colors duration-[200ms] group-hover:bg-[rgba(0,185,204,0.18)]">
@@ -94,7 +110,7 @@ export function FoundationsOverview() {
                     </div>
                   </div>
 
-                  <div className="hidden h-[56px] items-center rounded-[8px] bg-white/[0.03] px-[16px] ring-1 ring-white/[0.06] md:flex">
+                  <div className="hidden h-[56px] items-center rounded-[8px] bg-black/[0.12] px-[16px] ring-1 ring-white/[0.06] md:flex">
                     <FoundationThumb foundation={f} />
                   </div>
 
@@ -109,29 +125,14 @@ export function FoundationsOverview() {
             )
           })}
         </ul>
+        {visible.length === 0 ? (
+          <div className="rounded-[12px] border border-dashed border-white/15 p-[32px] text-center">
+            <p className="ds-body text-ink-2">No foundations or tokens match “{query.trim()}”.</p>
+          </div>
+        ) : null}
       </section>
 
-      {/* Request callout */}
-      <section className="pt-[25px]">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-white/[0.07] bg-panel p-[20px]">
-          <div className="flex items-start gap-[12px]">
-            <span className="grid size-[40px] shrink-0 place-items-center rounded-[8px] bg-[#18343e] text-[#63d9e3]">
-              <MessageSquarePlus size={18} strokeWidth={1.7} />
-            </span>
-            <div>
-              <p className="ds-overline text-eyebrow">Missing something?</p>
-              <h2 className="ds-title pt-[7px] text-ink">Ask before you invent a value</h2>
-              <p className="ds-body max-w-[560px] pt-[4px] text-[#98a7af]">
-                If no token fits your case, send a request. The designer reviews it within three days and adds it to the system for both products.
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-[10px]">
-            <OutlineButton href={href('/components')}>Browse components</OutlineButton>
-            <PrimaryButton href={href('/contribute', { type: 'New token or foundation' })}>Request a foundation</PrimaryButton>
-          </div>
-        </div>
-      </section>
+      <RequestCallout />
     </Page>
   )
 }

@@ -36,6 +36,11 @@ function cssSnippet(f: Foundation, g: TokenGroup, t: Token) {
     const { size, line, weight } = parseType(t)
     return `.text-${t.slug} {\n  font: ${v};\n  /* ${weight} ${size}px/${line}px Inter */\n}`
   }
+  if (f.kind === 'elevation' && g.id === 'overlay') return `.scrim {
+  background: rgba(11, 27, 37, 0.6);
+  backdrop-filter: blur(8px);
+  /* ${t.token} */
+}`
   if (prop === 'width') return `.icon {\n  width: ${v};\n  height: ${v};\n}`
   return `.element {\n  ${prop}: ${v};\n}`
 }
@@ -238,7 +243,7 @@ export function TokenPage({
             </ul>
           </nav>
 
-          <div className="rounded-[12px] border border-[#2f5560] bg-[#16303a] p-[20px]">
+          <div className="rounded-[12px] border border-[#2f5560] bg-[#18313a] p-[20px]">
             <p className="ds-overline text-eyebrow">Need a variation?</p>
             <h2 className="ds-title pt-[8px] text-ink">Request a change</h2>
             <p className="ds-body pt-[4px] text-[#9fb0b7]">

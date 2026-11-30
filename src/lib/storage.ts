@@ -78,6 +78,8 @@ export type StoredRequest = {
   priority: string
   status: 'In triage' | 'In review' | 'Shipped'
   at: number
+  /** Downscaled screenshots (data URLs) attached to inconsistency reports. */
+  screenshots?: string[]
 }
 
 export const REQUESTS_KEY = 'tandem.requests'

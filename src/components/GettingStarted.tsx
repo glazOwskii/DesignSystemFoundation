@@ -14,7 +14,7 @@ export function GettingStartedStrip({ onDismiss }: { onDismiss: () => void }) {
   return (
     <section
       aria-label="Getting started"
-      className="animate-fade-up relative mb-[24px] flex flex-col gap-[8px] rounded-[10px] border border-[#2f5560] bg-[#16303a] py-[10px] pr-[44px] pl-[14px] md:flex-row md:items-center md:gap-[16px] md:pr-[8px]"
+      className="animate-fade-up relative mb-[24px] flex flex-col gap-[8px] rounded-[10px] border border-[#2f5560] bg-[#18313a] py-[10px] pr-[44px] pl-[14px] md:flex-row md:items-center md:gap-[16px] md:pr-[8px]"
     >
       <span className="flex items-center gap-[10px]">
         <span className="grid size-[28px] place-items-center rounded-[7px] bg-[rgba(0,185,204,0.14)] text-[#63d9e3]">
