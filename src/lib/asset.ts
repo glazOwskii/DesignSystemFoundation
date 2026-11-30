@@ -1,4 +1,4 @@
-export const assetPathPrefix = '/assets'
+export const assetPathPrefix = `${import.meta.env.BASE_URL}assets`
 
 export const icons = {
   // Header
