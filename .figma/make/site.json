@@ -1,4 +1,5 @@
 {
+  "title": "Tandem",
   "description": "A shared design system hub where app teams find reusable components and design guidelines, and request missing resources to keep products consistent.",
   "robots": {
     "index": false
